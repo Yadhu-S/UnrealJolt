@@ -92,6 +92,20 @@ public:
 
 	TQueue<FContactInfo, EQueueMode::Mpsc>* GetContactQueue() { return &Queue; };
 
+	using FContactFilter = TFunction<bool(const FContactInfo&)>;
+
+	void SetContactFilter(FContactFilter InFilter) { Filter = MoveTemp(InFilter); }
+
 private:
+	void Report(const FContactInfo& Contact)
+	{
+		if (Filter(Contact))
+		{
+			Queue.Enqueue(Contact);
+		}
+	}
+
+	FContactFilter Filter;
+
 	TQueue<FContactInfo, EQueueMode::Mpsc> Queue = TQueue<FContactInfo, EQueueMode::Mpsc>();
 };
