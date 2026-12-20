@@ -26,12 +26,13 @@ public class UnrealJoltLibrary : ModuleRules
 		var buildTypeGenerator = "";
 		var buildTypeCompilator = "";
 		var cmakeOptions = "";
+		var enableIPO = Target.Type != TargetType.Editor;
 
 		// NOTE: for big worlds, larger than 5KM. https://jrouwe.github.io/JoltPhysics/index.html#big-worlds 
 		cmakeOptions += " -DDOUBLE_PRECISION=ON"; 
 		cmakeOptions += " -DCROSS_PLATFORM_DETERMINISTIC=ON ";
 		cmakeOptions += " -DOBJECT_LAYER_BITS=32 ";
-		cmakeOptions += " -DINTERPROCEDURAL_OPTIMIZATION=ON ";
+		cmakeOptions += $" -DINTERPROCEDURAL_OPTIMIZATION={(enableIPO ? "ON" : "OFF")} ";
 		cmakeOptions += " -DCMAKE_EXPORT_COMPILE_COMMANDS=ON ";
 		cmakeOptions += " -DTARGET_SAMPLES=OFF ";
 		cmakeOptions += " -DTARGET_HELLO_WORLD=OFF";
@@ -49,12 +50,14 @@ public class UnrealJoltLibrary : ModuleRules
 		if (Target.Platform == UnrealTargetPlatform.Win64)
 		{
 			cmakeGeneratorType = "\"Visual Studio 17 2022\"";
+			var extraCmakeCxxFlags = "";
 			switch (BuildType)
 			{
 				case "Debug":
 					cmakeOptions += " -DDEBUG_RENDERER_IN_DISTRIBUTION=ON ";
 					cmakeOptions += " -DPROFILER_IN_DISTRIBUTION=OFF ";
-					cmakeOptions += " -DPROFILER_IN_DEBUG_AND_RELEASE =OFF ";
+					cmakeOptions += " -DPROFILER_IN_DEBUG_AND_RELEASE=OFF ";
+					extraCmakeCxxFlags += "/D_ITERATOR_DEBUG_LEVEL=0";
 					buildTypeCompilator = "--config Debug";
 					break;
 				case "Release":
@@ -68,10 +71,11 @@ public class UnrealJoltLibrary : ModuleRules
 					break;
 			}
 
+			cmakeOptions += " -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL";
 			// This is needed to make sure the library generated is not a Static Library MT (but it's 'MD')
 			// making it compatible with Unreal.
 			cmakeOptions += " -DUSE_STATIC_MSVC_RUNTIME_LIBRARY=0";
-			cmakeOptions += " -DCMAKE_CXX_FLAGS=\"/fp:precise\"";
+			cmakeOptions += $" -DCMAKE_CXX_FLAGS=\"/fp:precise {extraCmakeCxxFlags}\"";
 		}
 		else if (Target.Platform == UnrealTargetPlatform.Mac)
 		{
@@ -181,7 +185,7 @@ public class UnrealJoltLibrary : ModuleRules
 
 	public UnrealJoltLibrary(ReadOnlyTargetRules Target) : base(Target)
 	{
-				// DOC: https://docs.unreal engine.com/4.27/en-US/Production Pipelines/BuildTools/UnrealBuild Tool/Third Party Libraries/
+		// DOC: https://docs.unreal engine.com/4.27/en-US/Production Pipelines/BuildTools/UnrealBuild Tool/Third Party Libraries/
 		// Useful resource: https://github.com/caseymcc/UE4CMake/
 		// The ModuleType. External setting tells the engine not to look for (or compile) source code.
 		string JoltBuildDir = MBuildUtils.GetJoltBuildDir(ModuleDirectory, Target);
@@ -189,7 +193,7 @@ public class UnrealJoltLibrary : ModuleRules
 		Type = ModuleType.External;
 		string buildType;
 		if (Target.Configuration == UnrealTargetConfiguration.Debug ||
-				Target.Configuration == UnrealTargetConfiguration.Debug)
+				Target.Configuration == UnrealTargetConfiguration.DebugGame)
 		{
 			buildType = "Debug";
 		}
@@ -232,9 +236,14 @@ public class UnrealJoltLibrary : ModuleRules
 					PublicDefinitions.Add("_DEBUG=1");
 					PublicDefinitions.Add("JPH_DEBUG_RENDERER");
 					// Only on windows when compiling in debug mode this is enabled.
-					PublicDefinitions.Add(Target.Platform == UnrealTargetPlatform.Win64
-							? "JPH_FLOATING_POINT_EXCEPTIONS_ENABLED=1"
-							: "JPH_ENABLE_ASSERTS");
+					if (Target.Platform == UnrealTargetPlatform.Win64)
+					{
+						PublicDefinitions.Add("JPH_FLOATING_POINT_EXCEPTIONS_ENABLED=1");
+					}
+					else
+					{
+						PublicDefinitions.Add("JPH_ENABLE_ASSERTS");
+					}
 
 					break;
 				}
@@ -243,9 +252,10 @@ public class UnrealJoltLibrary : ModuleRules
 					// RELEASE
 					Console.WriteLine("Building Jolt: RELEASE");
 					PublicDefinitions.Add("JPH_DEBUG_RENDERER");
-					PublicDefinitions.Add(Target.Platform == UnrealTargetPlatform.Win64
-							? "JPH_FLOATING_POINT_EXCEPTIONS_ENABLED"
-							: "JPH_ENABLE_ASSERTS");
+					if (Target.Platform == UnrealTargetPlatform.Win64)
+					{
+						PublicDefinitions.Add("JPH_FLOATING_POINT_EXCEPTIONS_ENABLED");
+					}
 
 					break;
 				}
@@ -272,7 +282,7 @@ public class UnrealJoltLibrary : ModuleRules
 			switch (buildType)
 			{
 				case "Debug":
-					libPath = Path.Combine(JoltBuildDir, "Debug", "Jolt.lib");
+					libPath = Path.Combine(JoltBuildDir, "Debug", "Joltd.lib");
 					break;
 				case "Release":
 					libPath = Path.Combine(JoltBuildDir, "Release", "Jolt.lib");

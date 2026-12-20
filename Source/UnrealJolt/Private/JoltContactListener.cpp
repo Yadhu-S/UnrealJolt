@@ -32,7 +32,7 @@ void UEJoltCallBackContactListener::OnContactAdded(const JPH::Body& inBody1, con
 	}
 
 	JPH::CollisionEstimationResult result;
-	EstimateCollisionResponse(inBody1, inBody2, inManifold, result, ioSettings.mCombinedFriction, ioSettings.mCombinedRestitution);
+	EstimateCollisionResponse(inBody1, inBody2, inManifold, result, ioSettings);
 
 	const TEnumAsByte<EPhysicalSurface> surface1(ResolveContactSurface(inBody1, inManifold.mSubShapeID1));
 	const TEnumAsByte<EPhysicalSurface> surface2(ResolveContactSurface(inBody2, inManifold.mSubShapeID2));
