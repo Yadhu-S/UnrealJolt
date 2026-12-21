@@ -9,12 +9,7 @@ public class UnrealJolt : ModuleRules
 		PCHUsage = ModuleRules.PCHUsageMode.UseExplicitOrSharedPCHs;
 		FPSemantics = FPSemanticsMode.Precise;
 
-		if (Target.Configuration == UnrealTargetConfiguration.Debug
-		    || Target.Configuration == UnrealTargetConfiguration.DebugGame
-		   )
-		{
-			PublicDefinitions.Add("JPH_ENABLE_ASSERTS");
-		}
+		UnrealJoltLibrary.AddUnrealJoltLibraryDefinitions(this, Target);
 
 		PublicDependencyModuleNames.AddRange(
 				new string[]

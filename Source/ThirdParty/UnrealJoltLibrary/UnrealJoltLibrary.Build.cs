@@ -12,6 +12,48 @@ using System.Text.RegularExpressions;
 public class UnrealJoltLibrary : ModuleRules
 {
 
+	public static void AddUnrealJoltLibraryDefinitions(ModuleRules InModule, ReadOnlyTargetRules InTarget)
+	{
+		// Now add the Jolt macros on the Module: for well-formed ABI ---
+		// Available defines https://jrouwe.github.io/JoltPhysics/md__build_2_r_e_a_d_m_e.html#autotoc_md70
+		InModule.PublicDefinitions.Add("JPH_DOUBLE_PRECISION");
+		InModule.PublicDefinitions.Add("JPH_CROSS_PLATFORM_DETERMINISTIC");
+		InModule.PublicDefinitions.Add("JPH_OBJECT_LAYER_BITS=32");
+		InModule.PublicDefinitions.Add("JPH_OBJECT_STREAM");
+
+		// Linux builds Jolt as a shared library (see BUILD_SHARED_LIBS=ON).
+		// Jolt hides all symbols by default in that mode and only exports those
+		// marked JPH_EXPORT — which the headers gate on this define.
+		if (InTarget.Platform == UnrealTargetPlatform.Linux)
+		{
+			InModule.PublicDefinitions.Add("JPH_SHARED_LIBRARY");
+		}
+
+		if (InTarget.Configuration == UnrealTargetConfiguration.Debug ||
+		    InTarget.Configuration == UnrealTargetConfiguration.DebugGame)
+		{
+			InModule.PublicDefinitions.Add("_DEBUG=1");
+			InModule.PublicDefinitions.Add("JPH_DEBUG_RENDERER");
+			InModule.PublicDefinitions.Add("JPH_ENABLE_ASSERTS");
+			if (InTarget.Platform == UnrealTargetPlatform.Win64) // Windows specific option
+			{
+				InModule.PublicDefinitions.Add("JPH_FLOATING_POINT_EXCEPTIONS_ENABLED");
+			}
+		}
+		else if (InTarget.Configuration == UnrealTargetConfiguration.Development)
+		{
+			InModule.PublicDefinitions.Add("JPH_DEBUG_RENDERER");
+			if (InTarget.Platform == UnrealTargetPlatform.Win64) // Windows specific option
+			{
+				InModule.PublicDefinitions.Add("JPH_FLOATING_POINT_EXCEPTIONS_ENABLED");
+			}
+		}
+		else
+		{
+			InModule.PublicDefinitions.Add("JPH_NO_DEBUG");
+		}
+	}
+	
 	private void BuildJolt(string BuildType, ReadOnlyTargetRules Target)
 	{
 
@@ -212,59 +254,7 @@ public class UnrealJoltLibrary : ModuleRules
 		//--- Now add the Jolt include paths
 		PublicIncludePaths.Add(ThirdPartyJoltPath);
 
-		// Now add the Jolt macros on the Module: for well-formed ABI ---
-		// Available defines https://jrouwe.github.io/JoltPhysics/md__build_2_r_e_a_d_m_e.html#autotoc_md70
-		PublicDefinitions.Add("JPH_DOUBLE_PRECISION");
-		PublicDefinitions.Add("JPH_CROSS_PLATFORM_DETERMINISTIC");
-		PublicDefinitions.Add("JPH_OBJECT_LAYER_BITS=32");
-		PublicDefinitions.Add("JPH_OBJECT_STREAM");
-
-		// Linux builds Jolt as a shared library (see BUILD_SHARED_LIBS=ON).
-		// Jolt hides all symbols by default in that mode and only exports those
-		// marked JPH_EXPORT — which the headers gate on this define.
-		if (Target.Platform == UnrealTargetPlatform.Linux)
-		{
-			PublicDefinitions.Add("JPH_SHARED_LIBRARY");
-		}
-
-		switch (buildType)
-		{
-			case "Debug":
-				{
-					// DEBUG
-					Console.WriteLine("Building Jolt: DEBUG");
-					PublicDefinitions.Add("_DEBUG=1");
-					PublicDefinitions.Add("JPH_DEBUG_RENDERER");
-					// Only on windows when compiling in debug mode this is enabled.
-					if (Target.Platform == UnrealTargetPlatform.Win64)
-					{
-						PublicDefinitions.Add("JPH_FLOATING_POINT_EXCEPTIONS_ENABLED=1");
-					}
-					else
-					{
-						PublicDefinitions.Add("JPH_ENABLE_ASSERTS");
-					}
-
-					break;
-				}
-			case "Release":
-				{
-					// RELEASE
-					Console.WriteLine("Building Jolt: RELEASE");
-					PublicDefinitions.Add("JPH_DEBUG_RENDERER");
-					if (Target.Platform == UnrealTargetPlatform.Win64)
-					{
-						PublicDefinitions.Add("JPH_FLOATING_POINT_EXCEPTIONS_ENABLED");
-					}
-
-					break;
-				}
-			default:
-				// DISTRIBUTION
-				Console.WriteLine("Building Jolt: DISTRIBUTION");
-				PublicDefinitions.Add("JPH_NO_DEBUG");
-				break;
-		}
+		Console.WriteLine($"Building Jolt: {buildType}");
 
 		// --- Now it's time to link the compiler library
 		//
@@ -309,8 +299,6 @@ public class UnrealJoltLibrary : ModuleRules
 			PublicRuntimeLibraryPaths.Add(JoltBuildDir);
 			RuntimeDependencies.Add(Path.Combine(JoltBuildDir, "libJolt.so"));
 		}
-
-
 	}
 }
 
