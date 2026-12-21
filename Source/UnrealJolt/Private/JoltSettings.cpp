@@ -14,7 +14,7 @@ UJoltSettings::UJoltSettings(const FObjectInitializer& obj)
 	NumBodyMutexes = 0;
 	MaxBodyPairs = 65536;
 	MaxContactConstraints = 10240;
-	bEnableDebugRenderer = true;
+	bEnableDebugRenderer = false;
 	bDebugDrawStaticBodies = true;
 	bDebugDrawDynamicBodies = true;
 	bDebugDrawKinematicBodies = true;
