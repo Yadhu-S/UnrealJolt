@@ -32,6 +32,7 @@
 #include "Chaos/TriangleMeshImplicitObject.h"
 #include "Chaos/Particles.h"
 #include "Chaos/ImplicitFwd.h"
+#include "Kismet/GameplayStatics.h"
 #include "Templates/Casts.h"
 #include "UObject/Package.h"
 #include "UObject/SavePackage.h"
@@ -40,6 +41,29 @@
 #endif
 
 DEFINE_LOG_CATEGORY(JoltSubSystemLogs);
+
+bool UJoltSubsystem::ShouldCreateSubsystem(UObject* Outer) const
+{
+	if (!Super::ShouldCreateSubsystem(Outer))
+	{		
+		return false;
+	}
+
+	#if WITH_EDITOR
+	UWorld* World = CastChecked<UWorld>(Outer);
+	FString WorldName = UGameplayStatics::GetCurrentLevelName(World, true);
+	if (WorldName.Contains(TEXT("Untitled"), ESearchCase::IgnoreCase, ESearchDir::FromStart))
+	{
+		// TODO: test non-editor builds
+		// Engine creates "Bootstrap World" at Editor launch, as well as during Dedicated Server launch for PIE session.
+		//  This "fake" World is replaced by "real" one later. Deinitialization does cleanup successfully, though it's still 
+		//  a waste of resources to init/deinit Jolt extra time for no reason.
+		return false;
+	}
+	#endif
+
+	return true;
+}
 
 void UJoltSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {

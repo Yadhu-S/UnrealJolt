@@ -600,10 +600,13 @@ private:
 
 	void ApplyLocalTxIfAny(const JPH::BodyID* bodyID, FTransform& interpolatedTransform) const;
 
+public:	
 	virtual void Tick(float deltaSeconds) override;
 
 	virtual TStatId GetStatId() const override;
 
+	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
+	
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
 	virtual void Deinitialize() override;
@@ -612,6 +615,7 @@ private:
 
 	virtual void OnWorldComponentsUpdated(UWorld& InWorld) override;
 
+private:
 	void InitPhysicsSystem(
 		int cMaxBodies,
 		int cNumBodyMutexes,
