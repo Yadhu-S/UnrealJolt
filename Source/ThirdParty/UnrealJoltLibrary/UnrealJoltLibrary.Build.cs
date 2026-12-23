@@ -253,6 +253,7 @@ public class UnrealJoltLibrary : ModuleRules
 		ExternalDependencies.Add(Path.Combine(ThirdPartyJoltPath, "Jolt"));
 		//--- Now add the Jolt include paths
 		PublicIncludePaths.Add(ThirdPartyJoltPath);
+		AddUnrealJoltLibraryDefinitions(this, Target);
 
 		Console.WriteLine($"Building Jolt: {buildType}");
 
