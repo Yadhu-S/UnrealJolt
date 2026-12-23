@@ -19,6 +19,7 @@
 #include "UnrealJolt/Helpers.h"
 #include "JoltFilters.h"
 #include "JoltPhysicsComponent.h"
+#include "JoltWorldUserData.h"
 #include "Engine/Engine.h"
 #include "Landscape.h"
 #include "LandscapeComponent.h"
@@ -49,8 +50,25 @@ bool UJoltSubsystem::ShouldCreateSubsystem(UObject* Outer) const
 		return false;
 	}
 
-	#if WITH_EDITOR
+	const auto* JoltProjectSettings = GetDefault<UJoltSettings>();
+	checkf(JoltProjectSettings, TEXT("UJoltSettings not found"));
+
 	UWorld* World = CastChecked<UWorld>(Outer);
+	if (JoltProjectSettings->bRequireExplicitLevelOptIn)
+	{
+		if (auto* WorldSettings = World->GetWorldSettings())
+		{
+			if (UJoltWorldUserData* JoltData = WorldSettings->GetAssetUserData<UJoltWorldUserData>())
+			{
+				return JoltData->bInitializeJolt;
+			}
+		}
+
+		return false;
+	}
+	
+	// Untitled `Dummy World` optimization
+	#if WITH_EDITOR
 	FString WorldName = UGameplayStatics::GetCurrentLevelName(World, true);
 	if (WorldName.Contains(TEXT("Untitled"), ESearchCase::IgnoreCase, ESearchDir::FromStart))
 	{

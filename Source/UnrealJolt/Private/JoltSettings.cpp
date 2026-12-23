@@ -30,6 +30,7 @@ UJoltSettings::UJoltSettings(const FObjectInitializer& obj)
 	InCollisionSteps = 1;
 	PreAllocatedMemory = 10;	   // 10MB
 	bEnableMultithreading = false; // 10MB
+	bRequireExplicitLevelOptIn = false;
 
 	// Default layer setup: two broadphase layers, two object layers. Dynamic collides with
 	// everything; Static only collides with Dynamic.

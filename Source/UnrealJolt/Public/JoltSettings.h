@@ -36,9 +36,9 @@ struct UNREALJOLT_API FJoltObjectLayer
 };
 
 /**
- *
+ * Plugin Settings Page
  */
-UCLASS(config = Jolt)
+UCLASS(config=Game, DefaultConfig)
 class UNREALJOLT_API UJoltSettings : public UObject
 {
 	GENERATED_BODY()
@@ -203,6 +203,14 @@ public:
 	 */
 	UPROPERTY(Config, EditAnywhere, Category = "Layers")
 	FName DefaultStaticLayer;
+	
+	/*
+	 * By default, Jolt's WorldSubsystem is initialized for every Level automatically. When true, you need to explicitly
+	 * Opt In each Level via World Settings: add Jolt UserDataAsset and enable `bInitializeJolt` checkbox. 
+	 * Note: World Settings is the same Tab where you configure GameMode (details panel in the Editor).
+	 */
+	UPROPERTY(Config, EditAnywhere, Category = Settings)
+	bool bRequireExplicitLevelOptIn;
 
 #if WITH_EDITOR
 	virtual void PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent) override;

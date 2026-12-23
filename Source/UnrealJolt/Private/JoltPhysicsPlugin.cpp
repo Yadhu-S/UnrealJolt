@@ -28,7 +28,7 @@ void FUnrealJoltModule ::ShutdownModule()
 	#if WITH_EDITOR
 	if (ISettingsModule* SettingsModule = FModuleManager::GetModulePtr<ISettingsModule>("Settings"))
 	{
-		SettingsModule->UnregisterSettings("Project", "Plugins", "MySetting");
+		SettingsModule->UnregisterSettings("Project", "Plugins", "Jolt");
 	}
 	#endif
 }
